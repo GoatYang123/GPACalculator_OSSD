@@ -270,7 +270,7 @@
   <section class="card target-card">
     <div class="target-head">
       <h2>To reach your target <span id="targetBadge" class="cat-weight">85%</span></h2>
-      <span class="muted" style="font-size:12px">what you need on the next one</span>
+      <span class="muted" style="font-size:12px">average you need over the next 5</span>
     </div>
     <div class="target-rows" id="targetRows"></div>
   </section>
@@ -384,6 +384,7 @@
   var CATS = ["quiz", "test", "assignment"];
   var CAT_LABEL = { quiz: "Quiz", test: "Test", assignment: "Assignment" };
   var STORAGE_KEY = "gradeTracker.v1";
+  var FUTURE_EXAMS = 5;
   var state = loadState();
   var toastTimer = null;
 
@@ -522,16 +523,16 @@
     var newAvg = required / targetWeight;
 
     var targetList = state.grades[targetCat];
-    return newAvg * (targetList.length + 1) - sum(targetList);
+    return (newAvg * (targetList.length + FUTURE_EXAMS) - sum(targetList)) / FUTURE_EXAMS;
   }
 
   function fmtOne(v) { return Math.round(v * 10) / 10; }
 
   function describeNeed(need) {
     if (isNaN(need)) return "this category has 0% weight, so it does not affect your grade";
-    if (need > 100) return "impossible - you would need " + fmtOne(need) + ", which is above 100";
+    if (need > 100) return "impossible - you would need to average " + fmtOne(need) + " over the next " + FUTURE_EXAMS + ", which is above 100";
     if (need <= 0) return "target already reached - you can score 0";
-    return "you need to get " + fmtOne(need) + " or higher";
+    return "you need to average " + fmtOne(need) + " or higher over the next " + FUTURE_EXAMS;
   }
 
   function needClass(need) {
@@ -550,7 +551,7 @@
     var html = "";
     for (var i = 0; i < rows.length; i++) {
       var need = needOnNext(rows[i].cat, state[rows[i].cat + "Percent"]);
-      html += '<div class="target-row"><span class="tr-name">Next ' + rows[i].label + '</span>' +
+      html += '<div class="target-row"><span class="tr-name">Next ' + FUTURE_EXAMS + ' ' + rows[i].label + ' average</span>' +
         '<span class="tr-val ' + needClass(need) + '">' + describeNeed(need) + '</span></div>';
     }
     document.getElementById("targetRows").innerHTML = html;
