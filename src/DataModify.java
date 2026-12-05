@@ -29,16 +29,23 @@ public class DataModify {
 		int totalPercent;
 		while (true) {
 			println("What is the Quiz total percentage?(EX: 20%)");
-			quizPercent = sc.nextInt();
+			quizPercent = DataProcessing.readInt(sc);
 
 			println("What is the Assignment/Project total percentage?(EX: 30%)");
-			assignmentPercent = sc.nextInt();
+			assignmentPercent = DataProcessing.readInt(sc);
 
 			println("What is the Test total percentage?(EX: 20%)");
-			testPercent = sc.nextInt();
+			testPercent = DataProcessing.readInt(sc);
 
 			println("What is the FinalExam percentage?(EX: 30%)");
-			finalExamPercent = sc.nextInt();
+			finalExamPercent = DataProcessing.readInt(sc);
+
+			// Reject negative percentages
+			boolean anyNegative = quizPercent < 0 || assignmentPercent < 0 || testPercent < 0 || finalExamPercent < 0;
+			if (anyNegative) {
+				println("Percentages cannot be negative. Please enter the percentages again.");
+				continue;
+			}
 
 			// Check whether the total percentage is over 100%; if so, ask again
 			totalPercent = quizPercent + assignmentPercent + testPercent + finalExamPercent;
@@ -49,10 +56,24 @@ public class DataModify {
 		}
 
 		println("Have you taken the Final Exam? Enter your score (1-100), or 0 if not yet:");
-		int finalExamScore = sc.nextInt();
+		int finalExamScore;
+		while (true) {
+			finalExamScore = DataProcessing.readInt(sc);
+			if (finalExamScore >= 0 && finalExamScore <= 100) {
+				break;
+			}
+			println("Final exam score must be 0-100. Please enter again.");
+		}
 
 		println("What is you taget? (EX: 85%,type 85)");
-		int tagetPercent = sc.nextInt();
+		int tagetPercent;
+		while (true) {
+			tagetPercent = DataProcessing.readInt(sc);
+			if (tagetPercent >= 0 && tagetPercent <= 100) {
+				break;
+			}
+			println("Target must be between 0 and 100. Please enter again.");
+		}
 
 		return new BasicInfo(subject, quizPercent, assignmentPercent,
 				testPercent, finalExamPercent, finalExamScore, tagetPercent);
@@ -67,7 +88,7 @@ public class DataModify {
 	int count = 0;
 	while (true) {
 		println("Quiz grade " + (count + 1) + " (or 0 to stop):");
-		int a1 = sc.nextInt();
+		int a1 = DataProcessing.readInt(sc);
 		if (a1 == 0) {
 			break;
 		}
@@ -88,7 +109,7 @@ public class DataModify {
 	count = 0;
 	while (true) {
 		println("Test grade " + (count + 1) + " (or 0 to stop):");
-		int a2 = sc.nextInt();
+		int a2 = DataProcessing.readInt(sc);
 		if (a2 == 0) {
 			break;
 		}
@@ -109,7 +130,7 @@ public class DataModify {
 	count = 0;
 	while (true) {
 		println("Assignment grade " + (count + 1) + " (or 0 to stop):");
-		int a2 = sc.nextInt();
+		int a2 = DataProcessing.readInt(sc);
 		if (a2 == 0) {
 			break;
 		}
@@ -153,12 +174,12 @@ public class DataModify {
 			println(name + " " + (i + 1) + " : " + array[i]);
 		}
 		println("Which " + name + " do you want to modify? (1-" + count + "), or 0 = I don't change this one");
-		int choice = sc.nextInt();
+		int choice = DataProcessing.readInt(sc);
 		if (choice >= 1 && choice <= count) {
 			int newGrade;
 			while (true) {
 				println("Enter the new grade (1-100):");
-				newGrade = sc.nextInt();
+				newGrade = DataProcessing.readInt(sc);
 				if (newGrade >= 1 && newGrade <= 100) {
 					break;
 				}
@@ -215,7 +236,7 @@ public class DataModify {
 		println("3. Delete a Test grade");
 		println("4. Delete a Quiz grade");
 
-		int option = sc.nextInt();
+		int option = DataProcessing.readInt(sc);
 
 		switch (option) {
 			case 1:
@@ -256,7 +277,7 @@ public class DataModify {
 			println(name + " " + (i + 1) + " : " + array[i]);
 		}
 		println("Which " + name + " do you want to delete? (1-" + count + "), or 0 = cancel");
-		int choice = sc.nextInt();
+		int choice = DataProcessing.readInt(sc);
 		if (choice >= 1 && choice <= count) {
 			int idx = choice - 1;
 			// Shift the following grades forward to fill the deleted position
