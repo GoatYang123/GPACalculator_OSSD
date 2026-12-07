@@ -26,53 +26,52 @@ public class DataModify {
 		int assignmentPercent;
 		int testPercent;
 		int finalExamPercent;
-		int totalPercent;
+		long totalPercent;
 		while (true) {
 			println("What is the Quiz total percentage?(EX: 20%)");
-			quizPercent = DataProcessing.readInt(sc);
+			quizPercent = DataProcessing.readInt();
 
 			println("What is the Assignment/Project total percentage?(EX: 30%)");
-			assignmentPercent = DataProcessing.readInt(sc);
+			assignmentPercent = DataProcessing.readInt();
 
 			println("What is the Test total percentage?(EX: 20%)");
-			testPercent = DataProcessing.readInt(sc);
+			testPercent = DataProcessing.readInt();
 
 			println("What is the FinalExam percentage?(EX: 30%)");
-			finalExamPercent = DataProcessing.readInt(sc);
+			finalExamPercent = DataProcessing.readInt();
 
-			// Reject negative percentages
-			boolean anyNegative = quizPercent < 0 || assignmentPercent < 0 || testPercent < 0 || finalExamPercent < 0;
-			if (anyNegative) {
-				println("Percentages cannot be negative. Please enter the percentages again.");
-				continue;
-			}
-
-			// Check whether the total percentage is over 100%; if so, ask again
-			totalPercent = quizPercent + assignmentPercent + testPercent + finalExamPercent;
-			if (totalPercent <= 100) {
+			// Every weight must be valid, and all four weights must total exactly 100%
+			totalPercent = (long) quizPercent + assignmentPercent + testPercent + finalExamPercent;
+			if (quizPercent < 0 || quizPercent > 100
+					|| assignmentPercent < 0 || assignmentPercent > 100
+					|| testPercent < 0 || testPercent > 100
+					|| finalExamPercent < 0 || finalExamPercent > 100) {
+				println("Warning: each percentage must be between 0 and 100. Please enter the percentages again");
+			} else if (totalPercent != 100) {
+				println("Warning: total is " + totalPercent + "%, The total must equal 100%. Please enter the percentages again");
+			} else {
 				break;
 			}
-			println("Warning: total is " + totalPercent + "%, The total exceeds 100%. Please enter the percentages again");
 		}
 
-		println("Have you taken the Final Exam? Enter your score (1-100), or 0 if not yet:");
 		int finalExamScore;
 		while (true) {
-			finalExamScore = DataProcessing.readInt(sc);
+			println("Have you taken the Final Exam? Enter your score (1-100), or 0 if not yet:");
+			finalExamScore = DataProcessing.readInt();
 			if (finalExamScore >= 0 && finalExamScore <= 100) {
 				break;
 			}
-			println("Final exam score must be 0-100. Please enter again.");
+			println("the range is from 0 - 100! try again");
 		}
 
-		println("What is you taget? (EX: 85%,type 85)");
 		int tagetPercent;
 		while (true) {
-			tagetPercent = DataProcessing.readInt(sc);
+			println("What is you taget? (EX: 85%,type 85)");
+			tagetPercent = DataProcessing.readInt();
 			if (tagetPercent >= 0 && tagetPercent <= 100) {
 				break;
 			}
-			println("Target must be between 0 and 100. Please enter again.");
+			println("the range is from 0 - 100! try again");
 		}
 
 		return new BasicInfo(subject, quizPercent, assignmentPercent,
@@ -88,7 +87,7 @@ public class DataModify {
 	int count = 0;
 	while (true) {
 		println("Quiz grade " + (count + 1) + " (or 0 to stop):");
-		int a1 = DataProcessing.readInt(sc);
+		int a1 = DataProcessing.readInt();
 		if (a1 == 0) {
 			break;
 		}
@@ -109,7 +108,7 @@ public class DataModify {
 	count = 0;
 	while (true) {
 		println("Test grade " + (count + 1) + " (or 0 to stop):");
-		int a2 = DataProcessing.readInt(sc);
+		int a2 = DataProcessing.readInt();
 		if (a2 == 0) {
 			break;
 		}
@@ -130,7 +129,7 @@ public class DataModify {
 	count = 0;
 	while (true) {
 		println("Assignment grade " + (count + 1) + " (or 0 to stop):");
-		int a2 = DataProcessing.readInt(sc);
+		int a2 = DataProcessing.readInt();
 		if (a2 == 0) {
 			break;
 		}
@@ -174,12 +173,12 @@ public class DataModify {
 			println(name + " " + (i + 1) + " : " + array[i]);
 		}
 		println("Which " + name + " do you want to modify? (1-" + count + "), or 0 = I don't change this one");
-		int choice = DataProcessing.readInt(sc);
+		int choice = DataProcessing.readInt();
 		if (choice >= 1 && choice <= count) {
 			int newGrade;
 			while (true) {
 				println("Enter the new grade (1-100):");
-				newGrade = DataProcessing.readInt(sc);
+				newGrade = DataProcessing.readInt();
 				if (newGrade >= 1 && newGrade <= 100) {
 					break;
 				}
@@ -210,21 +209,38 @@ public class DataModify {
 		println("Grades reloaded from files.");
 	}
 	private static void loadArray(String fileName, int[] array) {
+		int[] loaded = new int[array.length];
 		try (BufferedReader reader = new BufferedReader(new FileReader(fileName))) {
 			String line;
 			int i = 0;
-			while ((line = reader.readLine()) != null && i < array.length) {
+			while ((line = reader.readLine()) != null) {
 				line = line.trim();
-				if (!line.isEmpty()) {
-					array[i] = Integer.parseInt(line);
+				if (line.isEmpty()) {
+					continue;
+				}
+				if (i >= loaded.length) {
+					println("file " + fileName + " contains more than " + loaded.length + " grades; previous data was kept");
+					return;
+				}
+				try {
+					int grade = Integer.parseInt(line);
+					if (grade < 1 || grade > 100) {
+						println("file " + fileName + " contains a grade outside 1-100; previous data was kept");
+						return;
+					}
+					loaded[i] = grade;
 					i++;
+				} catch (NumberFormatException e) {
+					println("file " + fileName + " contains a non-numeric row; previous data was kept");
+					return;
 				}
 			}
 		} catch (IOException e) {
-			println("read " + fileName + " fail: " + e.getMessage());
-		} catch (NumberFormatException e) {
-			println("file " + fileName + " Contains unresolved rows");
+			println("read " + fileName + " fail: " + e.getMessage() + "; previous data was kept");
+			return;
 		}
+		// Commit only after the entire file has been validated; empty files clear old data
+		System.arraycopy(loaded, 0, array, 0, array.length);
 	}
 
 	//Delete the grade selected by the user
@@ -236,7 +252,7 @@ public class DataModify {
 		println("3. Delete a Test grade");
 		println("4. Delete a Quiz grade");
 
-		int option = DataProcessing.readInt(sc);
+		int option = DataProcessing.readInt();
 
 		switch (option) {
 			case 1:
@@ -277,7 +293,7 @@ public class DataModify {
 			println(name + " " + (i + 1) + " : " + array[i]);
 		}
 		println("Which " + name + " do you want to delete? (1-" + count + "), or 0 = cancel");
-		int choice = DataProcessing.readInt(sc);
+		int choice = DataProcessing.readInt();
 		if (choice >= 1 && choice <= count) {
 			int idx = choice - 1;
 			// Shift the following grades forward to fill the deleted position

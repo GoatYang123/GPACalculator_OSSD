@@ -9,16 +9,15 @@ import java.util.Scanner;
 
 public class DataProcessing {
 	static Scanner sc = new Scanner(System.in);
-	private static final int FUTURE_EXAMS = 5;
 
-	//Read a whole number safely; discard invalid tokens instead of crashing
-	public static int readInt(Scanner sc) {
+	//Read a whole number without terminating the program on invalid input
+	public static int readInt() {
 		while (true) {
 			if (sc.hasNextInt()) {
 				return sc.nextInt();
 			}
-			println("Invalid input - please enter a whole number.");
-			sc.next();
+			String invalid = sc.next();
+			println("Invalid input '" + invalid + "'. Please enter a whole number.");
 		}
 	}
 
@@ -104,7 +103,7 @@ public class DataProcessing {
 		println("2.show all the test Grades");
 		println("3.show all the assignment Grades");
 
-		int option = readInt(sc);
+		int option = readInt();
 
 		switch (option) {
 			case 1:
@@ -158,8 +157,6 @@ public class DataProcessing {
 					}
 				}
 				break;
-			default:
-				println("Invalid option.");
 		}
 	}
 
@@ -211,12 +208,12 @@ public class DataProcessing {
 		println("3.search assignment grade");
 		println("4.search by level");
 
-		int option = readInt(sc);
+		int option = readInt();
 
 		switch (option) {
 			case 1:
 				println("which quiz grade do you want to search?");
-				int quizTarget = readInt(sc);
+				int quizTarget = readInt();
 				int quizCount = 0;
 				for (int i = 0; i < quizPercentarray.length; i++) {
 					if (quizPercentarray[i] != 0 && quizPercentarray[i] == quizTarget) {
@@ -232,7 +229,7 @@ public class DataProcessing {
 				break;
 			case 2:
 				println("which test grade do you want to search?");
-				int testTarget = readInt(sc);
+				int testTarget = readInt();
 				int testCount = 0;
 				for (int i = 0; i < testPercentarray.length; i++) {
 					if (testPercentarray[i] != 0 && testPercentarray[i] == testTarget) {
@@ -248,7 +245,7 @@ public class DataProcessing {
 				break;
 			case 3:
 				println("which assignment grade do you want to search?");
-				int assignmentTarget = readInt(sc);
+				int assignmentTarget = readInt();
 				int assignmentCount = 0;
 				for (int i = 0; i < assignmentPercentarray.length; i++) {
 					if (assignmentPercentarray[i] != 0 && assignmentPercentarray[i] == assignmentTarget) {
@@ -290,8 +287,6 @@ public class DataProcessing {
 					println("found " + levelCount + " grade in level " + levelTarget);
 				}
 				break;
-			default:
-				println("Invalid option.");
 		}
 	}
 
@@ -356,7 +351,7 @@ public class DataProcessing {
 		double required = targetPercent * (otherTotalWeight + targetWeight) - otherWeightedSum;
 		double newAvg = required / targetWeight;
 
-		// Add FUTURE_EXAMS grades averaging x so that (sumT + FUTURE_EXAMS*x)/(countT + FUTURE_EXAMS) = newAvg
+		// Add one more grade x so that (sumT + x) / (countT + 1) = newAvg
 		int countT = 0;
 		int sumT = 0;
 		for (int v : targetArray) {
@@ -365,6 +360,6 @@ public class DataProcessing {
 				sumT += v;
 			}
 		}
-		return (newAvg * (countT + FUTURE_EXAMS) - sumT) / FUTURE_EXAMS;
+		return newAvg * (countT + 1) - sumT;
 	}
 }

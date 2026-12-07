@@ -1,10 +1,7 @@
-import java.util.Scanner;
 import java.io.IOException;
 import static java.lang.IO.println;
 
 void main() throws IOException {
-    Scanner sc = DataProcessing.sc;
-
     //ASK some basic question to start
     DataModify.BasicInfo info = DataModify.BasicInforInput();
     String subject = info.subject();
@@ -39,13 +36,11 @@ void main() throws IOException {
         println("you can check the GPA location and modify it or you can choose input data at here.");
         println("1. Add Grade");
         println("2. I modify the file by myself");
-        switch (DataProcessing.readInt(sc)) {
+        switch (DataProcessing.readInt()) {
             case 1: DataModify.InputData(quizPercentarray,testPercentarray,assignmentPercentarray);
                 break;
             case 2: DataModify.LoadFromFile(quizPercentarray,testPercentarray,assignmentPercentarray);
                 break;
-            default:
-                println("Invalid option - no grades loaded.");
         }
 
         //Show the menu
@@ -64,9 +59,9 @@ void main() throws IOException {
         double assignmentgradetarget = need[1];
         double testgradetraget = need[2];
         System.out.println("to reach your target of " + tagetPercent + "%:");
-        System.out.println("next 5 quizzes average: " + describeNeed(quizgradetarget));
-        System.out.println("next 5 assignments average: " + describeNeed(assignmentgradetarget));
-        System.out.println("next 5 tests average: " + describeNeed(testgradetraget));
+        System.out.println("next quiz: " + describeNeed(quizgradetarget));
+        System.out.println("next assignment: " + describeNeed(assignmentgradetarget));
+        System.out.println("next test: " + describeNeed(testgradetraget));
         println("1.Modify your grade");
         println("2.show all the grade");
         println("3.show all the grades from Lowest to highest");
@@ -75,7 +70,7 @@ void main() throws IOException {
         println("6.Reload grades from file");
         println("7.Exit");
 
-        int option = DataProcessing.readInt(sc);
+        int option = DataProcessing.readInt();
 
         switch (option) {
             //change grade from test,quiz,Assignment
@@ -104,8 +99,6 @@ void main() throws IOException {
 
             //exit
             case 7: return;
-            default:
-                println("Invalid option, please choose 1-7.");
         }
     }
 }
@@ -115,10 +108,10 @@ String describeNeed(double need) {
         return "this category has 0% weight, so it does not affect your grade";
     }
     if (need > 100) {
-        return "impossible - you would need to average " + (Math.round(need * 10) / 10.0) + " over the next 5, which is above 100";
+        return "impossible - you would need " + (Math.round(need * 10) / 10.0) + ", which is above 100";
     }
     if (need <= 0) {
         return "target already reached - you can score 0";
     }
-    return "you need to average " + (Math.round(need * 10) / 10.0) + " or higher over the next 5";
+    return "you need to get " + (Math.round(need * 10) / 10.0) + " or higher";
 }
