@@ -30,3 +30,10 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+### GPA server ###
+server/target/
+server/data/
+server/students.txt
+course-grades.tsv
+*.tmp

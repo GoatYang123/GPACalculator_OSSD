@@ -2,7 +2,7 @@
 
 By Yang Goat
 
-A local Java console grade tracker for one OSSD course. Despite the project name, it calculates a weighted percentage and an OSSD level, not a 4.0 GPA.
+A Java console grade tracker and an independent Spring Boot server for OSSD courses. Despite the project name, it calculates a weighted percentage and an OSSD level, not a 4.0 GPA. The console version remains available in `src/`; the server version is self-contained in `server/`.
 
 ## What changed
 
@@ -31,6 +31,35 @@ On Windows, use the same commands in Command Prompt or PowerShell. To run the se
 ```bash
 java -cp out GradeCalculatorSelfTest
 ```
+
+## Run the server version
+
+Requires **JDK 17+** and **Maven 3.9+**. The server has no song-request, voting or administration features.
+
+1. Copy `server/students.example.txt` to `server/students.txt` and replace its contents with the real roster, one student name per line. Keep the real roster private; it is ignored by Git.
+2. From `server/`, run `mvn spring-boot:run` and open `http://localhost:7100/`.
+3. Students can calculate as guests. To save grades, a student signs in with a name on the roster, then selects **Save to server**. Saved courses can be reloaded, updated or permanently deleted after confirmation.
+
+Build and test:
+
+```bash
+cd server
+mvn clean test
+mvn package
+java -jar target/gpa-calculator.jar
+```
+
+The server stores grades in H2 under `server/data/` by default. Each course is keyed by the student's HMAC-SHA-256 identity hash and normalized subject name, so students cannot list, load, overwrite or delete one another's grades. Session cookies and CSRF checks protect saved-grade changes; guest calculation does not create saved data.
+
+For deployment, set `GPA_STUDENTS_FILE`, `GPA_DATA_DIR`, `GPA_HASH_SECRET` (at least 32 characters), `GPA_DB_PASSWORD`, `SESSION_COOKIE_SECURE=true` and `SERVER_PORT` as appropriate. Back up the data directory and hash secret together. The current `hbicdg.xin` deployment remains separate until explicitly migrated.
+
+Server API:
+
+- `POST /api/gpa/calculate`: public calculation and remaining-grade forecast.
+- `POST /api/auth/student/login`, `GET /api/auth/session`, `POST /api/auth/logout`: student session management.
+- `GET /api/gpa/courses`, `GET /api/gpa/course?subject=...`: list or load the signed-in student's courses.
+- `PUT /api/gpa/course`: save or update one of the signed-in student's courses.
+- `DELETE /api/gpa/course?subject=...`: delete only that student's selected course.
 
 ## Calculation rules
 
