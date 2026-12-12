@@ -39,13 +39,12 @@
     <section class="card gpa-account" aria-labelledby="storage-title">
         <div class="gpa-account-intro">
             <p class="eyebrow">PRIVATE GRADE STORAGE</p>
-            <h2 id="storage-title">Sign in to calculate and save.</h2>
-            <p class="section-zh">使用姓名和密码登录后计算成绩，按课程保存，下次继续录入。</p>
+            <h2 id="storage-title">Your grades, ready next time.</h2>
+            <p class="section-zh">登录后按课程保存，下次继续录入。</p>
         </div>
         <form id="gpa-login-form" class="gpa-login-form" novalidate>
-            <div><label for="gpa-student-name-input">Student name <span class="label-zh">学生姓名</span></label><input id="gpa-student-name-input" name="name" maxlength="80" autocomplete="username" placeholder="Name on the roster / 名单内姓名" required></div>
-            <div><label for="gpa-student-password-input">Password <span class="label-zh">密码</span></label><input id="gpa-student-password-input" name="password" type="password" minlength="8" maxlength="200" autocomplete="current-password" placeholder="Your password / 你的密码" required></div>
-            <button id="gpa-login-button" class="secondary-button" type="submit">Sign in to use <span class="button-zh">登录使用计算器</span></button>
+            <div><label for="gpa-student-name-input">Student name <span class="label-zh">学生姓名</span></label><input id="gpa-student-name-input" name="name" maxlength="80" autocomplete="name" placeholder="Name on the roster / 名单内姓名" required></div>
+            <button id="gpa-login-button" class="secondary-button" type="submit">Sign in to save <span class="button-zh">登录并保存成绩</span></button>
         </form>
         <div id="gpa-student-panel" class="gpa-student-panel hidden">
             <div class="gpa-signed-in"><small>Signed in / 当前学生</small><strong id="gpa-student-name"></strong></div>
@@ -59,18 +58,6 @@
             <button id="gpa-logout-button" class="text-button" type="button">Sign out / 退出</button>
         </div>
         <p id="gpa-account-error" class="form-error" role="alert"></p>
-    </section>
-
-    <section class="card privacy-notice" aria-labelledby="privacy-title">
-        <p class="eyebrow">PRIVACY &amp; DATA CONTROL</p>
-        <h2 id="privacy-title">Your grades are private. Your password is not stored.</h2>
-        <p>请在使用前阅读：成绩属于学生个人数据，本页说明我们为什么使用、在哪里保存，以及如何删除。</p>
-        <div class="privacy-grid">
-            <section><h3>Purpose / 数据用途</h3><p>Your name and password authenticate your account. Assessment names, weights, scores and targets are used to calculate results and, when you select Save, to reload the same course later.<span>姓名和密码仅用于身份验证；项目、权重、分数与目标用于计算，并在你主动点击保存后供下次读取。</span></p></section>
-            <section><h3>Storage &amp; transport / 存储与传输</h3><p>Saved grades are stored in the H2 database on the server hosting hbicdg.xin, linked to a keyed HMAC student identity. The GPA credential file contains only salted PBKDF2 hashes, and API responses never contain passwords. Initial passwords are held separately in a root-only administrator file for first-time distribution. Production access requires HTTPS.<span>成绩保存在 hbicdg.xin 网站服务器的 H2 数据库中，通过带密钥的 HMAC 学生身份关联；GPA 凭据文件仅保存 PBKDF2 加盐哈希，接口响应不返回密码；初始密码另存于仅服务器管理员可读的首次分发文件中；生产环境仅允许 HTTPS。</span></p></section>
-            <section><h3>Delete a course / 删除课程成绩</h3><p>Sign in, select the saved course and select Delete. After confirmation, it is permanently removed from the active database and cannot be undone. Copies in backups may remain until those backups rotate.<span>登录后选择已保存课程并点击“删除”，确认后将从活动数据库永久删除且无法撤销；已有备份中的副本可能保留至备份轮换时。</span></p></section>
-            <section><h3>Delete your account / 删除账号及全部成绩</h3><p>To remove your student account and all associated grades, contact the website administrator. Do not send your password with that request.<span>如需删除学生账号及其全部成绩，请联系网站管理员；申请时请勿提供密码。</span></p></section>
-        </div>
     </section>
 
     <div class="gpa-layout">
@@ -97,7 +84,7 @@
                     <button id="save-grades-button" class="secondary-button" type="button" disabled>Save to server <span class="button-zh">保存到服务器</span></button>
                     <button id="calculate-button" class="primary-button" type="submit"><span>Calculate my grade <span class="button-zh">计算当前成绩</span></span><span aria-hidden="true">→</span></button>
                 </div>
-                <p id="save-status" class="save-status" role="status">Sign in to calculate and save this course. / 请登录后计算和保存课程。</p>
+                <p id="save-status" class="save-status" role="status">Sign in to save this course on the server. / 登录后可保存这门课程。</p>
             </form>
         </section>
 
@@ -123,7 +110,7 @@
                     <div><dt>Calculation basis</dt><dd>Completed weight only</dd></div>
                 </dl>
             </section>
-            <p class="gpa-note">Current grade is normalized across completed work. Upcoming items are not treated as zero. Calculation and storage require student sign-in. Grades are saved only when you select “Save to server”; other students cannot read them.<br>当前成绩按已完成项目的权重归一化，未考及尚未填写的权重均不会按 0 分计算。计算和保存均需登录；点击“保存到服务器”后，成绩按学生与课程保存，其他学生无法读取。</p>
+            <p class="gpa-note">Current grade is normalized across completed work. Upcoming items are not treated as zero. Grades are stored only for the signed-in student when you select “Save to server”; other students cannot read them.<br>当前成绩按已完成项目的权重归一化，未考及尚未填写的权重均不会按 0 分计算。登录学生点击“保存到服务器”后，成绩才会按学生与课程保存，其他学生无法读取。</p>
         </aside>
     </div>
 </main>

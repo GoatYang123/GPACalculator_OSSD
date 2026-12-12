@@ -50,19 +50,11 @@
 .gpa-account { display: grid; grid-template-columns: minmax(240px, .9fr) minmax(0, 1.1fr); align-items: end; gap: 24px; margin-bottom: 22px; padding: 24px 32px; }
 .gpa-account-intro h2 { margin: 0; font-size: 22px; line-height: 1.25; letter-spacing: -.025em; }
 .gpa-account-intro .section-zh { margin-bottom: 0; }
-.gpa-login-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 12px; }
+.gpa-login-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; }
 .gpa-login-form label, .gpa-course-picker label { display: block; margin-bottom: 7px; font-size: 12px; font-weight: 600; }
 .gpa-login-form input, .gpa-course-picker select { width: 100%; min-width: 0; height: 44px; }
 .gpa-login-form button { min-height: 44px; }
 .gpa-account > .form-error { grid-column: 1 / -1; margin: -8px 0 0; }
-.privacy-notice { margin-bottom: 22px; padding: 24px 32px; border-left: 4px solid var(--color-accent); }
-.privacy-notice h2 { margin: 0 0 8px; font-size: 22px; letter-spacing: -.025em; }
-.privacy-notice > p { margin: 0; color: var(--color-muted); font-size: 13px; line-height: 1.7; }
-.privacy-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 28px; margin-top: 18px; }
-.privacy-grid section { min-width: 0; }
-.privacy-grid h3 { margin: 0 0 5px; font-size: 13px; }
-.privacy-grid p { margin: 0; color: var(--color-muted); font-size: 12px; line-height: 1.75; }
-.privacy-grid p span { display: block; margin-top: 3px; }
 .gpa-student-panel { display: flex; align-items: flex-end; gap: 16px; min-width: 0; }
 .gpa-signed-in { flex-shrink: 0; padding-bottom: 3px; }
 .gpa-signed-in small { display: block; color: var(--color-muted); font-size: 11px; }
@@ -87,8 +79,6 @@
     .gpa-shell { padding-top: 12px; }
     .gpa-account { grid-template-columns: 1fr; align-items: stretch; gap: 18px; padding: 22px 16px; }
     .gpa-login-form { grid-template-columns: 1fr; }
-    .privacy-notice { padding: 22px 18px; }
-    .privacy-grid { grid-template-columns: 1fr; gap: 16px; }
     .gpa-student-panel { flex-wrap: wrap; gap: 12px; }
     .gpa-signed-in { flex: 1; }
     .gpa-course-picker { flex-basis: 100%; order: 3; }
