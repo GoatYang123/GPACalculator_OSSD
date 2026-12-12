@@ -15,6 +15,17 @@ public class GradeCalculatorSelfTest {
         equal(n("90.00"), result.maximumPossible(), "maximum final grade");
         check(result.level().equals("4"), "OSSD level");
 
+        Course partial = new Course("Partial plan", n("80"), List.of(
+                item("Quiz", Assessment.Category.QUIZ, "20", "80"),
+                item("Project", Assessment.Category.PROJECT, "30", null)));
+        Course.Result partialResult = partial.calculate();
+        equal(n("80.00"), partialResult.currentGrade(), "partial-plan current grade");
+        equal(n("50.00"), partialResult.plannedWeight(), "planned weight");
+        equal(n("50.00"), partialResult.unassignedWeight(), "unplanned weight");
+        equal(n("80.00"), partialResult.remainingWeight(), "all remaining course weight");
+        equal(n("80.00"), partialResult.requiredRemainingAverage(), "partial-plan target direction");
+        equal(n("96.00"), partialResult.maximumPossible(), "partial-plan maximum");
+
         Course zero = new Course("Zero", n("50"), List.of(
                 item("Project", Assessment.Category.PROJECT, "50", "0"),
                 item("Final", Assessment.Category.FINAL_EXAM, "50", null)));
@@ -27,7 +38,8 @@ public class GradeCalculatorSelfTest {
         check(impossible.calculate().targetStatus() == Course.TargetStatus.NOT_POSSIBLE, "impossible target");
 
         expectInvalid(() -> new Course("Bad", n("80"), List.of(
-                item("Quiz", Assessment.Category.QUIZ, "99", "80"))), "weight total");
+                item("Quiz", Assessment.Category.QUIZ, "60", "80"),
+                item("Project", Assessment.Category.PROJECT, "50", null))), "weight total above 100");
         expectInvalid(() -> item("Quiz", Assessment.Category.QUIZ, "0", "80"), "zero weight");
         expectInvalid(() -> item("Quiz", Assessment.Category.QUIZ, "100", "100.01"), "score range");
         expectInvalid(() -> new Course("No scores", n("80"), List.of(

@@ -8,8 +8,8 @@ A local Java console grade tracker for one OSSD course. Despite the project name
 
 Every assessment now has its **own manually entered weight**. Quizzes, Assignments, Projects, Tests and one Final Exam are separate categories. The program no longer asks for one total weight per category.
 
-- Add 1–100 named assessments to the full course plan.
-- Enter a separate weight for every item; all weights must total exactly **100%**.
+- Add 1–100 named assessments as you learn about them; the whole course does not need to be planned up front.
+- Enter a separate weight for every item; the planned total can be below, but never above, **100%**.
 - Enter scores from **0–100**, with up to two decimal places.
 - Leave an upcoming score blank. A blank is not zero; a real zero must be entered as `0`.
 - Calculate the current weighted grade using completed items only.
@@ -40,7 +40,7 @@ Current grade:
 sum(completed score × item weight) / sum(completed item weights)
 ```
 
-Upcoming items do not reduce the current grade. Target prediction assumes all course weights total 100%:
+Upcoming and not-yet-planned items do not reduce the current grade. Target prediction covers the whole course, including weight you have not planned yet:
 
 ```text
 required remaining average =
@@ -59,7 +59,7 @@ The program reports when the target is already secured or mathematically impossi
 
 ## Error handling
 
-Invalid numbers, out-of-range scores or weights, excess decimal places, duplicate names, multiple final exams, missing completed scores and weight totals other than 100% are rejected with a clear message. File loading validates the entire file before replacing the current course, so a damaged file does not partially overwrite in-memory data.
+Invalid numbers, out-of-range scores or weights, excess decimal places, duplicate names, multiple final exams, missing completed scores and weight totals above 100% are rejected with a clear message. File loading validates the entire file before replacing the current course, so a damaged file does not partially overwrite in-memory data.
 
 ## Main files
 

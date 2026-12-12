@@ -22,11 +22,13 @@ public class DataModify {
         List<Assessment> items = new ArrayList<>();
         BigDecimal total = BigDecimal.ZERO;
 
-        System.out.println("\nEnter every assessment in the full course plan.");
-        System.out.println("Each item needs its own weight. Leave a score blank if it is upcoming; enter a real 0 as 0.");
+        System.out.println("\nEnter the assessments you know so far; you do not need to plan the whole course.");
+        System.out.println("Each item needs its own weight. Total weight cannot exceed 100%.");
+        System.out.println("Leave a score blank if it is upcoming; enter a real 0 as 0.");
         while (total.compareTo(HUNDRED) < 0) {
+            if (!items.isEmpty() && !readYesNo("Add another assessment? (Y/n): ")) break;
             BigDecimal remaining = HUNDRED.subtract(total);
-            System.out.println("\nAssessment " + (items.size() + 1) + " | Remaining weight: " + remaining + "%");
+            System.out.println("\nAssessment " + (items.size() + 1) + " | Unplanned weight: " + remaining + "%");
             String name;
             do {
                 name = DataProcessing.readLine("Assessment name: ");
@@ -44,9 +46,7 @@ public class DataModify {
             } catch (IllegalArgumentException e) {
                 System.out.println("Invalid assessment: " + e.getMessage());
             }
-            if (items.size() >= 100 && total.compareTo(HUNDRED) < 0) {
-                throw new IllegalArgumentException("Maximum 100 assessments reached before weights totaled 100%.");
-            }
+            if (items.size() >= 100 && total.compareTo(HUNDRED) < 0) break;
         }
 
         while (true) {
@@ -62,6 +62,15 @@ public class DataModify {
         }
     }
 
+    private static boolean readYesNo(String prompt) {
+        while (true) {
+            String answer = DataProcessing.readLine(prompt).toLowerCase();
+            if (answer.isEmpty() || answer.equals("y") || answer.equals("yes")) return true;
+            if (answer.equals("n") || answer.equals("no")) return false;
+            System.out.println("Enter Y for yes or N for no.");
+        }
+    }
+
     private static Assessment.Category chooseCategory() {
         Assessment.Category[] categories = Assessment.Category.values();
         System.out.println("Category:");
@@ -69,6 +78,33 @@ public class DataModify {
             System.out.println((i + 1) + ". " + categories[i].displayName());
         }
         return categories[DataProcessing.readInt("Choose category: ", 1, categories.length) - 1];
+    }
+
+    public static Course AddAssessment(Course course) {
+        BigDecimal planned = course.assessments().stream().map(Assessment::weight)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal remaining = HUNDRED.subtract(planned);
+        if (remaining.compareTo(BigDecimal.ZERO) <= 0) {
+            System.out.println("The course already has 100% planned weight; edit an existing weight instead.");
+            return course;
+        }
+        if (course.assessments().size() >= 100) {
+            System.out.println("Maximum 100 assessments reached.");
+            return course;
+        }
+        String name;
+        do {
+            name = DataProcessing.readLine("Assessment name: ");
+        } while (name.isEmpty() || name.length() > 80);
+        Assessment.Category category = chooseCategory();
+        BigDecimal weight = DataProcessing.readDecimal("Weight % (unplanned " + remaining + "): ", false, false);
+        if (weight.compareTo(remaining) > 0) {
+            throw new IllegalArgumentException("This weight exceeds the unplanned " + remaining + "%.");
+        }
+        BigDecimal score = DataProcessing.readDecimal("Score % (blank if upcoming): ", true, true);
+        List<Assessment> changed = new ArrayList<>(course.assessments());
+        changed.add(new Assessment(name, category, weight, score));
+        return course.withAssessments(changed);
     }
 
     public static Course ModifyData(Course course) {
@@ -81,7 +117,7 @@ public class DataModify {
     }
 
     public static Course EditWeights(Course course) {
-        System.out.println("Enter every weight again. The new total must still equal 100%.");
+        System.out.println("Enter every weight again. The new total cannot exceed 100%.");
         List<Assessment> changed = new ArrayList<>();
         for (Assessment item : course.assessments()) {
             BigDecimal weight = DataProcessing.readDecimal(item.name() + " weight %: ", false, false);

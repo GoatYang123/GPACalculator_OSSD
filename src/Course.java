@@ -38,8 +38,8 @@ public record Course(String subject, BigDecimal target, List<Assessment> assessm
             totalWeight = totalWeight.add(item.weight());
             if (item.score() != null) completed++;
         }
-        if (totalWeight.compareTo(HUNDRED) != 0) {
-            throw new IllegalArgumentException("Total weight must equal 100%; current total is "
+        if (totalWeight.compareTo(HUNDRED) > 0) {
+            throw new IllegalArgumentException("Total weight cannot exceed 100%; current total is "
                     + totalWeight.stripTrailingZeros().toPlainString() + "%.");
         }
         if (completed == 0) {
@@ -58,8 +58,10 @@ public record Course(String subject, BigDecimal target, List<Assessment> assessm
     public Result calculate() {
         BigDecimal earned = BigDecimal.ZERO;
         BigDecimal completedWeight = BigDecimal.ZERO;
+        BigDecimal plannedWeight = BigDecimal.ZERO;
         int completed = 0;
         for (Assessment item : assessments) {
+            plannedWeight = plannedWeight.add(item.weight());
             if (item.score() != null) {
                 earned = earned.add(item.score().multiply(item.weight()));
                 completedWeight = completedWeight.add(item.weight());
@@ -67,6 +69,7 @@ public record Course(String subject, BigDecimal target, List<Assessment> assessm
             }
         }
         BigDecimal remainingWeight = HUNDRED.subtract(completedWeight);
+        BigDecimal unassignedWeight = HUNDRED.subtract(plannedWeight);
         BigDecimal current = earned.divide(completedWeight, CONTEXT);
         BigDecimal maximum = earned.add(remainingWeight.multiply(HUNDRED)).divide(HUNDRED, CONTEXT);
         BigDecimal required = null;
@@ -80,8 +83,9 @@ public record Course(String subject, BigDecimal target, List<Assessment> assessm
             else if (required.compareTo(HUNDRED) > 0) status = TargetStatus.NOT_POSSIBLE;
             else status = TargetStatus.ON_TRACK;
         }
-        return new Result(round(current), level(current), round(completedWeight), round(remainingWeight),
-                round(maximum), required == null ? null : round(required), status, completed);
+        return new Result(round(current), level(current), round(completedWeight), round(plannedWeight),
+                round(unassignedWeight), round(remainingWeight), round(maximum),
+                required == null ? null : round(required), status, completed);
     }
 
     public static String level(BigDecimal grade) {
@@ -99,6 +103,7 @@ public record Course(String subject, BigDecimal target, List<Assessment> assessm
     public enum TargetStatus { ON_TRACK, ALREADY_REACHED, NOT_POSSIBLE }
 
     public record Result(BigDecimal currentGrade, String level, BigDecimal completedWeight,
+                         BigDecimal plannedWeight, BigDecimal unassignedWeight,
                          BigDecimal remainingWeight, BigDecimal maximumPossible,
                          BigDecimal requiredRemainingAverage, TargetStatus targetStatus, int completedCount) {
         public String targetDescription() {

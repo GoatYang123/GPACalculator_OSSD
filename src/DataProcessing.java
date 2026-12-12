@@ -51,8 +51,10 @@ public class DataProcessing {
         System.out.println("\n==================================================");
         System.out.println(course.subject() + " | Current weighted grade: " + result.currentGrade()
                 + "% | Level " + result.level());
-        System.out.println("Completed weight: " + result.completedWeight() + "% | Upcoming weight: "
-                + result.remainingWeight() + "% | Assessments: " + result.completedCount() + "/" + course.assessments().size());
+        System.out.println("Completed weight: " + result.completedWeight() + "% | Planned weight: "
+                + result.plannedWeight() + "% | Not yet planned: " + result.unassignedWeight() + "%");
+        System.out.println("All remaining course weight: " + result.remainingWeight() + "% | Assessments: "
+                + result.completedCount() + "/" + course.assessments().size());
         System.out.println("Target: " + course.target() + "% | " + result.targetDescription());
         System.out.println("Maximum possible final grade: " + result.maximumPossible() + "%");
         System.out.println("==================================================");
