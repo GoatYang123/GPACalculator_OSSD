@@ -1,0 +1,39 @@
+server:
+  port: ${SERVER_PORT:7100}
+  address: ${SERVER_ADDRESS:0.0.0.0}
+  forward-headers-strategy: framework
+  shutdown: graceful
+  servlet:
+    session:
+      timeout: 2h
+      cookie:
+        http-only: true
+        same-site: strict
+        secure: ${SESSION_COOKIE_SECURE:false}
+
+spring:
+  application:
+    name: gpa-calculator
+  datasource:
+    url: jdbc:h2:file:${GPA_DATA_DIR:./data}/gpa-calculator;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;AUTO_SERVER=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ${GPA_DB_PASSWORD:}
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+  jackson:
+    time-zone: Asia/Shanghai
+  lifecycle:
+    timeout-per-shutdown-phase: 15s
+
+gpa:
+  students-file: ${GPA_STUDENTS_FILE:./students.txt}
+  data-dir: ${GPA_DATA_DIR:./data}
+  hash-secret: ${GPA_HASH_SECRET:}
+
+logging:
+  level:
+    root: info
+    gpa.calculator: info
