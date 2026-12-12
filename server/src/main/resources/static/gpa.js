@@ -29,7 +29,7 @@ async function api(path, options = {}) {
     if (method !== "GET" && csrfToken) headers["X-CSRF-Token"] = csrfToken;
     const response = await fetch(path, { ...options, method, headers, credentials: "same-origin" });
     const body = await response.json().catch(() => null);
-    if (response.status === 401 && path !== "/api/auth/student/login") {
+    if (response.status === 401 && path !== "/api/gpa/auth/student/login") {
         applySession({ role: "guest", csrfToken: "" });
         clearPrivateData();
     }
@@ -187,7 +187,7 @@ function applySession(session) {
 
 async function ensureSession() {
     if (csrfToken) return;
-    applySession(await api("/api/auth/session"));
+    applySession(await api("/api/gpa/auth/session"));
 }
 
 async function calculate(request) {
@@ -243,7 +243,7 @@ function clearResult() {
     });
     document.querySelector("#grade-level").textContent = "Level —";
     document.querySelector("#result-subject").textContent = "Complete the planner to see your result.";
-    document.querySelector("#weight-progress-bar").style.width = "0";
+    document.querySelector("#weight-progress-bar").style.width = "0%";
     document.querySelector("#target-heading").textContent = "Plan your next step.";
     document.querySelector("#target-message").textContent = "输入成绩后，这里会显示目标预测。";
     document.querySelector("#required-label").textContent = "Required average on remaining work";
@@ -425,7 +425,7 @@ document.querySelector("#gpa-login-form").addEventListener("submit", async event
     }
     button.disabled = true;
     try {
-        const session = await api("/api/auth/student/login", {
+        const session = await api("/api/gpa/auth/student/login", {
             method: "POST", body: JSON.stringify({ name, password })
         });
         applySession(session);
@@ -443,7 +443,7 @@ document.querySelector("#gpa-login-form").addEventListener("submit", async event
 document.querySelector("#gpa-logout-button").addEventListener("click", async () => {
     accountError.textContent = "";
     try {
-        await api("/api/auth/logout", { method: "POST" });
+        await api("/api/gpa/auth/logout", { method: "POST" });
         applySession({ role: "guest", csrfToken: "" });
         clearPrivateData();
     } catch (error) {
@@ -466,7 +466,7 @@ addButton.addEventListener("click", () => {
     defaults.forEach(addAssessment);
     formDirty = false;
     try {
-        const session = await api("/api/auth/session");
+        const session = await api("/api/gpa/auth/session");
         applySession(session);
         if (studentName) await restoreSavedCourse();
     } catch (error) {
