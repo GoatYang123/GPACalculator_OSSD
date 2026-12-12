@@ -50,22 +50,22 @@ class GpaCalculatorIntegrationTest {
 
     @Test
     void onlyRegisteredNameAndCorrectPasswordCanLogin() throws Exception {
-        mvc.perform(post("/api/auth/student/login")
+        mvc.perform(post("/api/gpa/auth/student/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"名单外学生\",\"password\":\"GpaTest!2026\"}"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.message").value("姓名或密码错误，请重试 / Incorrect name or password"));
-        mvc.perform(post("/api/auth/student/login")
+        mvc.perform(post("/api/gpa/auth/student/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"张三\",\"password\":\"WrongPassword!2026\"}"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("姓名或密码错误，请重试 / Incorrect name or password"));
-        mvc.perform(post("/api/auth/student/login")
+        mvc.perform(post("/api/gpa/auth/student/login")
                         .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"张三\"}"))
                 .andExpect(status().isBadRequest());
 
-        MvcResult result = mvc.perform(post("/api/auth/student/login")
+        MvcResult result = mvc.perform(post("/api/gpa/auth/student/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
                                 Map.of("name", "张三", "password", "GpaTest!2026"))))
@@ -82,6 +82,11 @@ class GpaCalculatorIntegrationTest {
     @Test
     void calculationRequiresLoginAndCsrf() throws Exception {
         mvc.perform(post("/api/gpa/calculate")
+                        .contentType(MediaType.APPLICATION_JSON).content(gpaRequest("ICS3U", 85)))
+                .andExpect(status().isUnauthorized());
+        MockHttpSession anonymous = new MockHttpSession();
+        anonymous.setAttribute(AuthSupport.CSRF_TOKEN, "anonymous-csrf");
+        mvc.perform(post("/api/gpa/calculate").session(anonymous)
                         .contentType(MediaType.APPLICATION_JSON).content(gpaRequest("ICS3U", 85)))
                 .andExpect(status().isUnauthorized());
         Login login = login("张三");
@@ -227,7 +232,7 @@ class GpaCalculatorIntegrationTest {
     void logoutPreventsFurtherAccessToSavedGrades() throws Exception {
         Login login = login("张三");
         saveCourse(login, "ICS3U", 85);
-        mvc.perform(post("/api/auth/logout").session(login.session)
+        mvc.perform(post("/api/gpa/auth/logout").session(login.session)
                         .header("X-CSRF-Token", login.csrf))
                 .andExpect(status().isOk());
         mvc.perform(get("/api/gpa/courses").session(login.session))
@@ -253,7 +258,7 @@ class GpaCalculatorIntegrationTest {
     }
 
     private Login login(String name) throws Exception {
-        MvcResult result = mvc.perform(post("/api/auth/student/login")
+        MvcResult result = mvc.perform(post("/api/gpa/auth/student/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
                                 Map.of("name", name, "password", "GpaTest!2026"))))
