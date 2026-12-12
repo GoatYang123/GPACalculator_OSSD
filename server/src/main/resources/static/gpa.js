@@ -29,10 +29,6 @@ async function api(path, options = {}) {
     if (method !== "GET" && csrfToken) headers["X-CSRF-Token"] = csrfToken;
     const response = await fetch(path, { ...options, method, headers, credentials: "same-origin" });
     const body = await response.json().catch(() => null);
-    if (response.status === 401 && path !== "/api/gpa/auth/student/login") {
-        applySession({ role: "guest", csrfToken: "" });
-        clearPrivateData();
-    }
     if (!response.ok || !body?.success) {
         const error = new Error(body?.message || "Request failed. Please try again. / 请求失败，请稍后重试");
         error.status = response.status;
@@ -159,7 +155,7 @@ function markDirty() {
     formDirty = true;
     saveStatus.textContent = studentName
         ? "Unsaved changes / 有尚未保存的修改"
-        : "Sign in to calculate and save this course. / 请登录后计算和保存课程。";
+        : "Sign in to save this course on the server. / 登录后可保存这门课程。";
 }
 
 function updateDeleteButton() {
@@ -174,7 +170,7 @@ function updateAccount() {
     saveButton.disabled = !signedIn;
     if (!signedIn) {
         savedCourses.replaceChildren(new Option("+ New course / 新建课程", ""));
-        saveStatus.textContent = "Sign in to calculate and save this course. / 请登录后计算和保存课程。";
+        saveStatus.textContent = "Sign in to save this course on the server. / 登录后可保存这门课程。";
     }
     updateDeleteButton();
 }
@@ -187,7 +183,7 @@ function applySession(session) {
 
 async function ensureSession() {
     if (csrfToken) return;
-    applySession(await api("/api/gpa/auth/session"));
+    applySession(await api("/api/auth/session"));
 }
 
 async function calculate(request) {
@@ -222,20 +218,6 @@ function renderResult(result) {
     document.querySelector("#required-label").textContent = requiredLabels[result.targetStatus] || "Target forecast";
 }
 
-function clearPrivateData() {
-    savedCourses.replaceChildren(new Option("+ New course / 新建课程", ""));
-    subjectInput.value = "";
-    targetInput.value = "80";
-    list.replaceChildren();
-    addAssessment({ name: "Quiz 1", category: "QUIZ", weight: "", score: "" });
-    clearResult();
-    formDirty = false;
-    errorBox.textContent = "";
-    document.querySelector("#gpa-student-password-input").value = "";
-    saveStatus.textContent = "Sign in to calculate and save this course. / 请登录后计算和保存课程。";
-    updateDeleteButton();
-}
-
 function clearResult() {
     ["current-grade", "completed-weight", "remaining-weight", "planned-weight", "unassigned-weight",
         "required-grade", "maximum-grade", "completed-count"].forEach(id => {
@@ -243,7 +225,7 @@ function clearResult() {
     });
     document.querySelector("#grade-level").textContent = "Level —";
     document.querySelector("#result-subject").textContent = "Complete the planner to see your result.";
-    document.querySelector("#weight-progress-bar").style.width = "0%";
+    document.querySelector("#weight-progress-bar").style.width = "0";
     document.querySelector("#target-heading").textContent = "Plan your next step.";
     document.querySelector("#target-message").textContent = "输入成绩后，这里会显示目标预测。";
     document.querySelector("#required-label").textContent = "Required average on remaining work";
@@ -321,10 +303,6 @@ function startNewCourse() {
 form.addEventListener("submit", async event => {
     event.preventDefault();
     errorBox.textContent = "";
-    if (!studentName) {
-        showError("Please sign in with your student name and password before calculating. / 请先使用学生姓名和密码登录，再计算成绩。");
-        return;
-    }
     let request;
     try {
         request = collectRequest();
@@ -415,27 +393,21 @@ document.querySelector("#gpa-login-form").addEventListener("submit", async event
     event.preventDefault();
     accountError.textContent = "";
     const button = document.querySelector("#gpa-login-button");
-    const nameInput = document.querySelector("#gpa-student-name-input");
-    const passwordInput = document.querySelector("#gpa-student-password-input");
-    const name = nameInput.value.trim();
-    const password = passwordInput.value;
-    if (!name || password.length < 8 || password.length > 200) {
-        accountError.textContent = "Enter your student name and an 8–200 character password. / 请输入学生姓名和 8–200 个字符的密码。";
+    const name = document.querySelector("#gpa-student-name-input").value.trim();
+    if (!name) {
+        accountError.textContent = "Enter your student name. / 请输入学生姓名。";
         return;
     }
     button.disabled = true;
     try {
-        const session = await api("/api/gpa/auth/student/login", {
-            method: "POST", body: JSON.stringify({ name, password })
-        });
+        const session = await api("/api/auth/student/login", { method: "POST", body: JSON.stringify({ name }) });
         applySession(session);
-        saveStatus.textContent = "Signed in — calculate or save after reviewing your grades. / 已登录，核对成绩后可计算或保存。";
+        saveStatus.textContent = "Signed in — select Save to server after reviewing your grades. / 已登录，核对成绩后点击保存。";
         await restoreSavedCourse();
-        nameInput.value = "";
+        document.querySelector("#gpa-login-form").reset();
     } catch (error) {
         accountError.textContent = error.message;
     } finally {
-        passwordInput.value = "";
         button.disabled = false;
     }
 });
@@ -443,9 +415,8 @@ document.querySelector("#gpa-login-form").addEventListener("submit", async event
 document.querySelector("#gpa-logout-button").addEventListener("click", async () => {
     accountError.textContent = "";
     try {
-        await api("/api/gpa/auth/logout", { method: "POST" });
+        await api("/api/auth/logout", { method: "POST" });
         applySession({ role: "guest", csrfToken: "" });
-        clearPrivateData();
     } catch (error) {
         accountError.textContent = error.message;
     }
@@ -466,7 +437,7 @@ addButton.addEventListener("click", () => {
     defaults.forEach(addAssessment);
     formDirty = false;
     try {
-        const session = await api("/api/gpa/auth/session");
+        const session = await api("/api/auth/session");
         applySession(session);
         if (studentName) await restoreSavedCourse();
     } catch (error) {
