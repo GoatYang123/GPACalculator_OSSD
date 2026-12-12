@@ -24,12 +24,20 @@ public class CsrfFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
         String path = request.getRequestURI().substring(request.getContextPath().length());
-        boolean loginRequest = path.equals("/api/auth/student/login");
-        if (!path.startsWith("/api/") || SAFE_METHODS.contains(request.getMethod()) || loginRequest) {
+        boolean loginRequest = path.equals("/api/gpa/auth/student/login");
+        if (!path.startsWith("/api/gpa/") || SAFE_METHODS.contains(request.getMethod()) || loginRequest) {
             filterChain.doFilter(request, response);
             return;
         }
         HttpSession session = request.getSession(false);
+        if (!path.startsWith("/api/gpa/auth/") && (session == null
+                || session.getAttribute(AuthSupport.STUDENT_HASH) == null
+                || session.getAttribute(AuthSupport.STUDENT_NAME) == null)) {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setContentType("application/json;charset=UTF-8");
+            response.getWriter().write("{\"success\":false,\"message\":\"请先使用学生姓名和密码登录 / Please sign in with your student name and password\"}");
+            return;
+        }
         String expected = session == null ? null : (String) session.getAttribute(AuthSupport.CSRF_TOKEN);
         String actual = request.getHeader("X-CSRF-Token");
         if (expected == null || actual == null || !MessageDigest.isEqual(

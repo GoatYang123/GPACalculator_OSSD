@@ -19,7 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/auth")
+@RequestMapping("/api/gpa/auth")
 public class AuthController {
     private final StudentService students;
     private final HashService hashes;

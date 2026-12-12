@@ -64,8 +64,8 @@ For production, keep `GPA_REQUIRE_HTTPS=true` and `SESSION_COOKIE_SECURE=true`. 
 
 Server API:
 
-- `POST /api/auth/student/login`: authenticate name and password; the response never includes the password.
-- `GET /api/auth/session`, `POST /api/auth/logout`: session management and CSRF token retrieval.
+- `POST /api/gpa/auth/student/login`: authenticate name and password; the response never includes the password.
+- `GET /api/gpa/auth/session`, `POST /api/gpa/auth/logout`: GPA-specific session management and CSRF token retrieval.
 - `POST /api/gpa/calculate`: authenticated calculation and remaining-grade forecast; CSRF required.
 - `GET /api/gpa/courses`, `GET /api/gpa/course?subject=...`: list or load only the signed-in student's courses.
 - `PUT /api/gpa/course`: save or update one of the signed-in student's courses; CSRF required.

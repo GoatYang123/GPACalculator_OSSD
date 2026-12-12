@@ -7,8 +7,8 @@ import java.security.SecureRandom;
 import java.util.Base64;
 
 public final class AuthSupport {
-    public static final String STUDENT_HASH = "STUDENT_HASH";
-    public static final String STUDENT_NAME = "STUDENT_NAME";
+    public static final String STUDENT_HASH = "GPA_STUDENT_HASH";
+    public static final String STUDENT_NAME = "GPA_STUDENT_NAME";
     public static final String CSRF_TOKEN = "CSRF_TOKEN";
     private static final SecureRandom RANDOM = new SecureRandom();
 
