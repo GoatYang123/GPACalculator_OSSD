@@ -19,7 +19,7 @@ public final class AuthSupport {
         String hash = (String) session.getAttribute(STUDENT_HASH);
         String name = (String) session.getAttribute(STUDENT_NAME);
         if (hash == null || name == null) {
-            throw new BusinessException(HttpStatus.UNAUTHORIZED, "请先使用学生姓名登录");
+            throw new BusinessException(HttpStatus.UNAUTHORIZED, "请先使用学生姓名和密码登录 / Please sign in with your student name and password");
         }
         return new StudentIdentity(hash, name);
     }

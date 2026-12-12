@@ -5,7 +5,8 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-import org.springframework.http.HttpMethod;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -15,6 +16,7 @@ import java.security.MessageDigest;
 import java.util.Set;
 
 @Component
+@Order(Ordered.HIGHEST_PRECEDENCE + 20)
 public class CsrfFilter extends OncePerRequestFilter {
     private static final Set<String> SAFE_METHODS = Set.of("GET", "HEAD", "OPTIONS", "TRACE");
 
@@ -23,8 +25,7 @@ public class CsrfFilter extends OncePerRequestFilter {
                                     FilterChain filterChain) throws ServletException, IOException {
         String path = request.getRequestURI().substring(request.getContextPath().length());
         boolean loginRequest = path.equals("/api/auth/student/login");
-        boolean publicGpaCalculation = path.equals("/api/gpa/calculate") && HttpMethod.POST.matches(request.getMethod());
-        if (!path.startsWith("/api/") || SAFE_METHODS.contains(request.getMethod()) || loginRequest || publicGpaCalculation) {
+        if (!path.startsWith("/api/") || SAFE_METHODS.contains(request.getMethod()) || loginRequest) {
             filterChain.doFilter(request, response);
             return;
         }
