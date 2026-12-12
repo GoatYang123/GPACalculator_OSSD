@@ -2,50 +2,54 @@
 
 By Yang Goat
 
-This is my ICS3U final project. It is a grade tracker for one OSSD course. I made it because students can see their marks, but it is not always easy to know their current weighted average or how far they are from their target.
+A local Java console grade tracker for one OSSD course. Despite the project name, it calculates a weighted percentage and an OSSD level, not a 4.0 GPA.
 
-Even though the project is called GPA Calculator, it calculates a percentage and an OSSD level, not a 4.0 GPA.
+## What changed
 
-## What the program can do
+Every assessment now has its **own manually entered weight**. Quizzes, Assignments, Projects, Tests and one Final Exam are separate categories. The program no longer asks for one total weight per category.
 
-- Ask for a subject and the weights of quizzes, assignments, tests, and the final exam.
-- Save quiz, assignment, and test marks.
-- Calculate the current weighted average and OSSD level.
-- Show, change, delete, sort, and search marks.
-- Search for a mark or for all marks in a level.
-- Estimate the average needed over the next five quizzes, assignments, or tests to reach a target.
-- Reload marks from text files.
+- Add 1–100 named assessments to the full course plan.
+- Enter a separate weight for every item; all weights must total exactly **100%**.
+- Enter scores from **0–100**, with up to two decimal places.
+- Leave an upcoming score blank. A blank is not zero; a real zero must be entered as `0`.
+- Calculate the current weighted grade using completed items only.
+- Predict the required weighted average on all remaining work and warn when a target is impossible.
+- Modify scores, edit all weights, change the target, show, sort and search assessments.
+- Save and reload the complete course safely through `course-grades.tsv`.
 
-## Main files
+## Run locally
 
-- `src/Main.java`: starts the program and shows the main menu.
-- `src/DataProcessing.java`: calculates grades and levels, and handles displaying, sorting, and searching.
-- `src/DataModify.java`: handles setup, adding, changing and deleting marks, and reading or writing files.
-- `quizgrades.txt`: saves quiz marks.
-- `testgrades.txt`: saves test marks.
-- `AssignmentGrades.txt`: saves assignment marks.
+Requires **JDK 17 or newer**. No dependencies or IDE are required.
 
-Each text file has one mark on each line. The files included with the project contain example marks, which can be replaced.
+```bash
+javac -encoding UTF-8 -d out src/*.java
+java -cp out Main
+```
 
-## How to run it
+On Windows, use the same commands in Command Prompt or PowerShell. To run the self-tests:
 
-I ran this project in IntelliJ IDEA with OpenJDK 27.
+```bash
+java -cp out GradeCalculatorSelfTest
+```
 
-1. Open the project in IntelliJ IDEA.
-2. Select OpenJDK 27 as the project SDK.
-3. Run `src/Main.java`.
-4. Enter the course information and choose whether to type marks or load them from the text files.
-5. Use the numbers in the menu to choose an option.
+## Calculation rules
 
-The text files should be in the working directory used to run the program. This is normally the project folder.
+Current grade:
 
-## How the grade is calculated
+```text
+sum(completed score × item weight) / sum(completed item weights)
+```
 
-The program first finds the average of each category. It then uses the category weights to calculate the current weighted average.
+Upcoming items do not reduce the current grade. Target prediction assumes all course weights total 100%:
 
-If a category has no marks yet, it is not counted. The final exam is also not counted when its score is entered as `0`, which means the exam has not been taken.
+```text
+required remaining average =
+(target × 100 − earned weighted points) / remaining weight
+```
 
-| Current average | Level |
+The program reports when the target is already secured or mathematically impossible. It also shows the maximum possible final grade.
+
+| Current average | OSSD level |
 | --- | --- |
 | 80 or higher | 4 |
 | 70 to less than 80 | 3 |
@@ -53,16 +57,15 @@ If a category has no marks yet, it is not counted. The final exam is also not co
 | 50 to less than 60 | 1 |
 | Less than 50 | R |
 
-For the target estimate, the program looks at one category at a time and assumes that there will be five more marks in that category.
+## Error handling
 
-## Extra browser version
+Invalid numbers, out-of-range scores or weights, excess decimal places, duplicate names, multiple final exams, missing completed scores and weight totals other than 100% are rejected with a clear message. File loading validates the entire file before replacing the current course, so a damaged file does not partially overwrite in-memory data.
 
-`src/index.html` is a separate browser version of the grade tracker. It can be opened directly in a browser and saves its own data there. It is not needed to run the Java program and is not part of the assignment README.
+## Main files
 
-## Current limits
-
-- The program tracks one subject at a time.
-- Each category can hold up to 1,000 marks.
-- A final exam score of `0` means “not taken,” so a real score of zero cannot be entered separately.
-- Text files should contain whole-number marks only.
-- Reloading a shorter file may leave old marks in memory.
+- `src/Main.java`: console menu.
+- `src/Assessment.java`: one assessment and its category.
+- `src/Course.java`: validation, weighted calculation and target forecast.
+- `src/DataProcessing.java`: input parsing, display, sorting and search.
+- `src/DataModify.java`: setup, editing and atomic file persistence.
+- `src/GradeCalculatorSelfTest.java`: dependency-free calculation and validation tests.

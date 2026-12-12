@@ -1,365 +1,98 @@
-/**
- * This program is used to process data, such as judgment, calculation, sorting
- * All related functions are included in this package
- */
-
-import static java.lang.IO.println;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Scanner;
 
-
 public class DataProcessing {
-	static Scanner sc = new Scanner(System.in);
+    static final Scanner sc = new Scanner(System.in);
 
-	//Read a whole number without terminating the program on invalid input
-	public static int readInt() {
-		while (true) {
-			if (sc.hasNextInt()) {
-				return sc.nextInt();
-			}
-			String invalid = sc.next();
-			println("Invalid input '" + invalid + "'. Please enter a whole number.");
-		}
-	}
+    public static String readLine(String prompt) {
+        System.out.print(prompt);
+        if (!sc.hasNextLine()) {
+            throw new NoSuchElementException("Input closed.");
+        }
+        return sc.nextLine().strip();
+    }
 
-	//Determine the user's grade level
-	public static String level(double CurrentGrade){
-		String level;
-		if (CurrentGrade >= 80){
-			level = "4";
-		}else if (CurrentGrade >= 70){
-			level = "3";
-		}else if (CurrentGrade >= 60){
-			level = "2";
-		}else if (CurrentGrade >= 50){
-			level = "1";
-		}else{
-			level = "R";
-		}
-		return level;
-	}
+    public static int readInt(String prompt, int min, int max) {
+        while (true) {
+            String value = readLine(prompt);
+            try {
+                int number = Integer.parseInt(value);
+                if (number >= min && number <= max) return number;
+            } catch (NumberFormatException ignored) {
+                // A single message below covers both invalid format and invalid range.
+            }
+            System.out.println("Enter a whole number from " + min + " to " + max + ".");
+        }
+    }
 
-	//Calculate the grade percentage from the user's input
-	public static double CurrentGrade(int[] quizPercentarray, int[] testPercentarray, int[] assignmentPercentarray,
-			int quizPercent, int testPercent, int assignmentPercent, int finalExamPercent, int finalExamScore) {
-		// Dynamically count the entered grades (grades are 1-100; empty slots are 0)
-		int quizCount = 0;
-		int quizSum = 0;
-		for (int j : quizPercentarray) {
-			if (j != 0) {
-				quizCount++;
-				quizSum += j;
-			}
-		}
-		int testCount = 0;
-		int testSum = 0;
-		for (int j : testPercentarray) {
-			if (j != 0) {
-				testCount++;
-				testSum += j;
-			}
-		}
-		int assignmentCount = 0;
-		int assignmentSum = 0;
-		for (int j : assignmentPercentarray) {
-			if (j != 0) {
-				assignmentCount++;
-				assignmentSum += j;
-			}
-		}
+    public static BigDecimal readDecimal(String prompt, boolean allowBlank, boolean allowZero) {
+        while (true) {
+            String raw = readLine(prompt);
+            if (raw.isEmpty() && allowBlank) return null;
+            try {
+                if (!raw.matches("\\d+(\\.\\d{1,2})?")) throw new NumberFormatException();
+                BigDecimal value = new BigDecimal(raw);
+                if ((allowZero ? value.compareTo(BigDecimal.ZERO) >= 0 : value.compareTo(BigDecimal.ZERO) > 0)
+                        && value.compareTo(new BigDecimal("100")) <= 0) return value;
+            } catch (NumberFormatException ignored) {
+                // A single message below covers both invalid format and invalid range.
+            }
+            System.out.println("Enter " + (allowZero ? "0-100" : "a number greater than 0 and at most 100")
+                    + ", with at most 2 decimal places" + (allowBlank ? ", or leave blank." : "."));
+        }
+    }
 
-		double weightedSum = 0;
-		int totalWeight = 0;
+    public static void showResult(Course course) {
+        Course.Result result = course.calculate();
+        System.out.println("\n==================================================");
+        System.out.println(course.subject() + " | Current weighted grade: " + result.currentGrade()
+                + "% | Level " + result.level());
+        System.out.println("Completed weight: " + result.completedWeight() + "% | Upcoming weight: "
+                + result.remainingWeight() + "% | Assessments: " + result.completedCount() + "/" + course.assessments().size());
+        System.out.println("Target: " + course.target() + "% | " + result.targetDescription());
+        System.out.println("Maximum possible final grade: " + result.maximumPossible() + "%");
+        System.out.println("==================================================");
+    }
 
-		if (quizCount > 0) {
-			double quizAvg = (double) quizSum / quizCount;
-			weightedSum += quizAvg * quizPercent;
-			totalWeight += quizPercent;
-		}
-		if (testCount > 0) {
-			double testAvg = (double) testSum / testCount;
-			weightedSum += testAvg * testPercent;
-			totalWeight += testPercent;
-		}
-		if (assignmentCount > 0) {
-			double assignmentAvg = (double) assignmentSum / assignmentCount;
-			weightedSum += assignmentAvg * assignmentPercent;
-			totalWeight += assignmentPercent;
-		}
+    public static void ShowGrades(Course course) {
+        System.out.println("\nAll assessments (blank scores are upcoming, not zero):");
+        for (int i = 0; i < course.assessments().size(); i++) {
+            Assessment item = course.assessments().get(i);
+            System.out.printf("%2d. %-28s %-12s weight=%6s%% score=%s%%%n", i + 1, item.name(),
+                    item.category().displayName(), item.weight().stripTrailingZeros().toPlainString(),
+                    item.score() == null ? "Upcoming" : item.score().stripTrailingZeros().toPlainString());
+        }
+    }
 
-		// Final exam: only counted when a score (>0) has been entered
-		if (finalExamScore > 0) {
-			weightedSum += finalExamScore * finalExamPercent;
-			totalWeight += finalExamPercent;
-		}
+    public static void SortGrades(Course course) {
+        List<Assessment> sorted = new ArrayList<>(course.assessments());
+        sorted.removeIf(item -> item.score() == null);
+        sorted.sort(Comparator.comparing(Assessment::score));
+        System.out.println("\nCompleted grades from lowest to highest:");
+        sorted.forEach(item -> System.out.println(item.name() + ": " + item.score() + "% ("
+                + item.category().displayName() + ")"));
+    }
 
-		return totalWeight == 0 ? 0 : weightedSum / totalWeight;
-	}
-
-	//Show all grades to the user
-	public static void ShowGrades(int[] quizPercentarray, int[] testPercentarray, int[] assignmentPercentarray,int finalExamScore) {
-		println("Score menu");
-		println("your final exam mark is:" + finalExamScore);
-		println("1.show all the quiz Grades");
-		println("2.show all the test Grades");
-		println("3.show all the assignment Grades");
-
-		int option = readInt();
-
-		switch (option) {
-			case 1:
-				int quizCount = 0;
-				for (int i = 0; i < quizPercentarray.length; i++) {
-					if (quizPercentarray[i] != 0) {
-						quizCount++;
-					}
-				}
-				if (quizCount == 0) {
-					println("there is no grade for quiz");
-				}else{
-					for (int i = 0; i < quizPercentarray.length; i++) {
-						if (quizPercentarray[i] != 0) {
-							println("quiz " + (i + 1) + " : " + quizPercentarray[i]);
-						}
-					}
-				}
-				break;
-			case 2:
-				int testCount = 0;
-				for (int i = 0; i < testPercentarray.length; i++) {
-					if (testPercentarray[i] != 0) {
-						testCount++;
-					}
-				}
-				if (testCount == 0) {
-					println("there is no grade for test");
-				}else{
-					for (int i = 0; i < testPercentarray.length; i++) {
-						if (testPercentarray[i] != 0) {
-							println("test " + (i + 1) + " : " + testPercentarray[i]);
-						}
-					}
-				}
-				break;
-			case 3:
-				int assignmentCount = 0;
-				for (int i = 0; i < assignmentPercentarray.length; i++) {
-					if (assignmentPercentarray[i] != 0) {
-						assignmentCount++;
-					}
-				}
-				if (assignmentCount == 0) {
-					println("there is no grade for assignment");
-				}else{
-					for (int i = 0; i < assignmentPercentarray.length; i++) {
-						if (assignmentPercentarray[i] != 0) {
-							println("assignment " + (i + 1) + " : " + assignmentPercentarray[i]);
-						}
-					}
-				}
-				break;
-		}
-	}
-
-	//Show all grades sorted from lowest to highest (without changing the original arrays)
-	public static void SortGrades(int[] quizPercentarray, int[] testPercentarray, int[] assignmentPercentarray){
-		sortAndShow("quiz", quizPercentarray);
-		sortAndShow("test", testPercentarray);
-		sortAndShow("assignment", assignmentPercentarray);
-	}
-
-	private static void sortAndShow(String name, int[] array) {
-		int count = 0;
-		for (int value : array) {
-			if (value != 0) {
-				count++;
-			}
-		}
-		if (count == 0) {
-			println("there is no " + name + " grade");
-			return;
-		}
-		int[] grades = new int[count];
-		int idx = 0;
-		for (int value : array) {
-			if (value != 0) {
-				grades[idx] = value;
-				idx++;
-			}
-		}
-		for (int i = 0; i < grades.length - 1; i++) {
-			for (int j = 0; j < grades.length - 1 - i; j++) {
-				if (grades[j] > grades[j + 1]) {
-					int temp = grades[j];
-					grades[j] = grades[j + 1];
-					grades[j + 1] = temp;
-				}
-			}
-		}
-		println("your " + name + " grade sorted from lowest to highest:");
-		for (int grade : grades) {
-			println(grade);
-		}
-	}
-
-	//Search for a specific grade
-	public static void DataSearch(int[] quizPercentarray, int[] testPercentarray, int[] assignmentPercentarray){
-		println("1.search quiz grade");
-		println("2.search test grade");
-		println("3.search assignment grade");
-		println("4.search by level");
-
-		int option = readInt();
-
-		switch (option) {
-			case 1:
-				println("which quiz grade do you want to search?");
-				int quizTarget = readInt();
-				int quizCount = 0;
-				for (int i = 0; i < quizPercentarray.length; i++) {
-					if (quizPercentarray[i] != 0 && quizPercentarray[i] == quizTarget) {
-						println("quiz " + (i + 1) + " : " + quizPercentarray[i]);
-						quizCount++;
-					}
-				}
-				if (quizCount == 0) {
-					println("there is no quiz grade " + quizTarget);
-				}else{
-					println("found " + quizCount + " quiz grade");
-				}
-				break;
-			case 2:
-				println("which test grade do you want to search?");
-				int testTarget = readInt();
-				int testCount = 0;
-				for (int i = 0; i < testPercentarray.length; i++) {
-					if (testPercentarray[i] != 0 && testPercentarray[i] == testTarget) {
-						println("test " + (i + 1) + " : " + testPercentarray[i]);
-						testCount++;
-					}
-				}
-				if (testCount == 0) {
-					println("there is no test grade " + testTarget);
-				}else{
-					println("found " + testCount + " test grade");
-				}
-				break;
-			case 3:
-				println("which assignment grade do you want to search?");
-				int assignmentTarget = readInt();
-				int assignmentCount = 0;
-				for (int i = 0; i < assignmentPercentarray.length; i++) {
-					if (assignmentPercentarray[i] != 0 && assignmentPercentarray[i] == assignmentTarget) {
-						println("assignment " + (i + 1) + " : " + assignmentPercentarray[i]);
-						assignmentCount++;
-					}
-				}
-				if (assignmentCount == 0) {
-					println("there is no assignment grade " + assignmentTarget);
-				}else{
-					println("found " + assignmentCount + " assignment grade");
-				}
-				break;
-			case 4:
-				println("which level do you want to search? (4/3/2/1/R)");
-				String levelTarget = sc.next();
-				int levelCount = 0;
-				for (int i = 0; i < quizPercentarray.length; i++) {
-					if (quizPercentarray[i] != 0 && level(quizPercentarray[i]).equals(levelTarget)) {
-						println("quiz " + (i + 1) + " : " + quizPercentarray[i]);
-						levelCount++;
-					}
-				}
-				for (int i = 0; i < testPercentarray.length; i++) {
-					if (testPercentarray[i] != 0 && level(testPercentarray[i]).equals(levelTarget)) {
-						println("test " + (i + 1) + " : " + testPercentarray[i]);
-						levelCount++;
-					}
-				}
-				for (int i = 0; i < assignmentPercentarray.length; i++) {
-					if (assignmentPercentarray[i] != 0 && level(assignmentPercentarray[i]).equals(levelTarget)) {
-						println("assignment " + (i + 1) + " : " + assignmentPercentarray[i]);
-						levelCount++;
-					}
-				}
-				if (levelCount == 0) {
-					println("there is no grade in level " + levelTarget);
-				}else{
-					println("found " + levelCount + " grade in level " + levelTarget);
-				}
-				break;
-		}
-	}
-
-	//how to get target mark
-	public static double[] NeedToReachTarget(int[] quizPercentarray, int[] testPercentarray, int[] assignmentPercentarray,
-			int quizPercent, int testPercent, int assignmentPercent,
-			int finalExamPercent, int finalExamScore, int targetPercent) {
-		double quizNeed = needOnNext(quizPercentarray, quizPercent,
-				testPercentarray, testPercent, assignmentPercentarray, assignmentPercent,
-				finalExamPercent, finalExamScore, targetPercent);
-		double assignmentNeed = needOnNext(assignmentPercentarray, assignmentPercent,
-				quizPercentarray, quizPercent, testPercentarray, testPercent,
-				finalExamPercent, finalExamScore, targetPercent);
-		double testNeed = needOnNext(testPercentarray, testPercent,
-				quizPercentarray, quizPercent, assignmentPercentarray, assignmentPercent,
-				finalExamPercent, finalExamScore, targetPercent);
-		return new double[]{quizNeed, assignmentNeed, testNeed};
-	}
-	private static double needOnNext(int[] targetArray, int targetWeight,
-			int[] otherA, int weightA, int[] otherB, int weightB,
-			int finalExamPercent, int finalExamScore, int targetPercent) {
-		if (targetWeight <= 0) {
-			return Double.NaN;
-		}
-
-		// Weighted sum and total weight of the other two categories (+ final exam if taken)
-		double otherWeightedSum = 0;
-		int otherTotalWeight = 0;
-
-		int countA = 0;
-		int sumA = 0;
-		for (int v : otherA) {
-			if (v != 0) {
-				countA++;
-				sumA += v;
-			}
-		}
-		if (countA > 0) {
-			otherWeightedSum += (double) sumA / countA * weightA;
-			otherTotalWeight += weightA;
-		}
-
-		int countB = 0;
-		int sumB = 0;
-		for (int v : otherB) {
-			if (v != 0) {
-				countB++;
-				sumB += v;
-			}
-		}
-		if (countB > 0) {
-			otherWeightedSum += (double) sumB / countB * weightB;
-			otherTotalWeight += weightB;
-		}
-
-		if (finalExamScore > 0) {
-			otherWeightedSum += finalExamScore * finalExamPercent;
-			otherTotalWeight += finalExamPercent;
-		}
-
-		// target = (otherWeightedSum + newAvg * targetWeight) / (otherTotalWeight + targetWeight)
-		double required = targetPercent * (otherTotalWeight + targetWeight) - otherWeightedSum;
-		double newAvg = required / targetWeight;
-
-		// Add one more grade x so that (sumT + x) / (countT + 1) = newAvg
-		int countT = 0;
-		int sumT = 0;
-		for (int v : targetArray) {
-			if (v != 0) {
-				countT++;
-				sumT += v;
-			}
-		}
-		return newAvg * (countT + 1) - sumT;
-	}
+    public static void DataSearch(Course course) {
+        System.out.println("1. Search by name\n2. Search by exact score\n3. Search by OSSD level");
+        int option = readInt("Choose: ", 1, 3);
+        List<Assessment> matches = new ArrayList<>();
+        if (option == 1) {
+            String query = readLine("Name contains: ").toLowerCase();
+            course.assessments().stream().filter(item -> item.name().toLowerCase().contains(query)).forEach(matches::add);
+        } else if (option == 2) {
+            BigDecimal score = readDecimal("Exact score: ", false, true);
+            course.assessments().stream().filter(item -> item.score() != null && item.score().compareTo(score) == 0).forEach(matches::add);
+        } else {
+            String level = readLine("Level (4/3/2/1/R): ").toUpperCase();
+            course.assessments().stream().filter(item -> item.score() != null && Course.level(item.score()).equals(level)).forEach(matches::add);
+        }
+        if (matches.isEmpty()) System.out.println("No matching assessments.");
+        else matches.forEach(item -> System.out.println(item.name() + " | " + item.category().displayName() + " | "
+                + item.score() + "% | weight " + item.weight() + "%"));
+    }
 }
