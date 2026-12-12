@@ -19,7 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/gpa/auth")
+@RequestMapping("/api/auth")
 public class AuthController {
     private final StudentService students;
     private final HashService hashes;
@@ -34,8 +34,8 @@ public class AuthController {
     @PostMapping("/student/login")
     public Map<String, Object> studentLogin(@Valid @RequestBody StudentLoginRequest body,
                                             HttpServletRequest request) {
-        String name = students.authenticate(body.name(), body.password())
-                .orElseThrow(() -> new BusinessException(HttpStatus.UNAUTHORIZED, "姓名或密码错误，请重试 / Incorrect name or password"));
+        String name = students.authenticate(body.name())
+                .orElseThrow(() -> new BusinessException(HttpStatus.UNAUTHORIZED, "姓名不在学生名单中，请检查后重试"));
         HttpSession session = replaceSession(request);
         String studentHash = hashes.studentHash(name);
         session.setAttribute(AuthSupport.STUDENT_HASH, studentHash);
@@ -82,11 +82,6 @@ public class AuthController {
     }
 
     public record StudentLoginRequest(
-            @NotBlank(message = "请输入学生姓名") @Size(max = 80, message = "姓名最多 80 个字符") String name,
-            @NotBlank(message = "请输入密码") @Size(min = 8, max = 200, message = "密码长度须为 8–200 个字符") String password) {
-        @Override
-        public String toString() {
-            return "StudentLoginRequest[name=" + name + ", password=<redacted>]";
-        }
+            @NotBlank(message = "请输入学生姓名") @Size(max = 80, message = "姓名最多 80 个字符") String name) {
     }
 }

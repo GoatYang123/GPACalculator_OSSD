@@ -34,8 +34,7 @@ public class GpaController {
     }
 
     @PostMapping("/calculate")
-    public Map<String, Object> calculate(@RequestBody GpaRequest request, HttpSession session) {
-        AuthSupport.requireStudent(session);
+    public Map<String, Object> calculate(@RequestBody GpaRequest request) {
         if (request == null) {
             throw new BusinessException(HttpStatus.BAD_REQUEST, "请求内容不能为空 / Request body is required");
         }

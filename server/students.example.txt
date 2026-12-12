@@ -1,7 +1,6 @@
-# Documentation example only / 仅作文档演示，不可用于生产环境。
-# Format / 每行格式：Student name|PBKDF2 password hash / 学生姓名|PBKDF2 密码哈希
-# This example account has the password ChangeMe!2026. Replace it before deployment.
-# 此示例账号密码为 ChangeMe!2026，部署前必须删除并替换为每位学生的独立强密码。
-# Generate credentials interactively with gpa.calculator.PasswordHashTool.
-# 使用 gpa.calculator.PasswordHashTool 在交互式终端生成凭据；真实 students.txt 已由 Git 忽略。
-Example Student|PBKDF2WithHmacSHA256$210000$EBESExQVFhcYGRobHB0eHw==$nqS4y4zLqthYviq36wXlbsBoTcVI/lI5bTdBJzGSCsc=
+张三
+李四
+王五
+赵六
+陈晨
+林晓

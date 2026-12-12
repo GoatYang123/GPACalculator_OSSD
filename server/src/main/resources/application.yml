@@ -9,7 +9,7 @@ server:
       cookie:
         http-only: true
         same-site: strict
-        secure: ${SESSION_COOKIE_SECURE:true}
+        secure: ${SESSION_COOKIE_SECURE:false}
 
 spring:
   application:
@@ -29,7 +29,6 @@ spring:
     timeout-per-shutdown-phase: 15s
 
 gpa:
-  require-https: ${GPA_REQUIRE_HTTPS:true}
   students-file: ${GPA_STUDENTS_FILE:./students.txt}
   data-dir: ${GPA_DATA_DIR:./data}
   hash-secret: ${GPA_HASH_SECRET:}
