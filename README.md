@@ -60,7 +60,7 @@ The server stores grades in H2 under `server/data/` by default. Each course is k
 
 Every GPA calculation, list, load, save and delete endpoint requires a server-validated student session. All authenticated writes, including calculation, also require CSRF validation. Production defaults require HTTPS, use Secure/HttpOnly/SameSite=Strict session cookies and send HSTS on secure responses. HTTP requests receive status 426 instead of a redirect built from the untrusted Host header.
 
-For production, keep `GPA_REQUIRE_HTTPS=true` and `SESSION_COOKIE_SECURE=true`. Terminate TLS at a trusted reverse proxy and pass the original protocol using Spring's forwarded-header support, or configure native TLS. Do not expose this application directly to untrusted clients with forwarded-header trust enabled. Set `GPA_STUDENTS_FILE`, `GPA_DATA_DIR`, `GPA_HASH_SECRET` (a high-entropy value of at least 32 characters), `GPA_DB_PASSWORD` and `SERVER_PORT` as appropriate. Back up the data directory and hash secret together. The current `hbicdg.xin` deployment remains separate until explicitly migrated; source changes alone do not update the live service.
+For production, keep `GPA_REQUIRE_HTTPS=true` and `SESSION_COOKIE_SECURE=true`. Terminate TLS at a trusted reverse proxy and pass the original protocol using Spring's forwarded-header support, or configure native TLS. Do not expose this application directly to untrusted clients with forwarded-header trust enabled. Set `GPA_STUDENTS_FILE`, `GPA_DATA_DIR`, `GPA_HASH_SECRET` (a high-entropy value of at least 32 characters), `GPA_DB_PASSWORD` and `SERVER_PORT` as appropriate. Back up the data directory and hash secret together. At `hbicdg.xin`, GPA is integrated into the existing Campus service, while its student sessions and `/api/gpa/auth/*` endpoints remain separate from the song-request authentication flow.
 
 Server API:
 
@@ -73,7 +73,7 @@ Server API:
 
 ## Privacy and deletion
 
-The calculator page displays a bilingual privacy notice before the grade form. It explains that names and passwords authenticate students, while assessment data supports calculation and optional course storage. Saved grades reside in the H2 database on the server hosting the site; passwords are never stored in plaintext. Production traffic requires HTTPS.
+The calculator page displays a bilingual privacy notice before the grade form. It explains that names and passwords authenticate students, while assessment data supports calculation and optional course storage. Saved grades reside in the H2 database on the server hosting the site; the GPA credential file contains only salted password hashes. Production traffic requires HTTPS. For initial credential distribution, the administrator separately keeps the generated initial passwords in a root-only server file, as disclosed in the page notice.
 
 A student can permanently delete a selected course from the active database by signing in, selecting it and confirming **Delete**. This cannot be undone. Copies in existing backups may remain until backup rotation. Students can ask the site administrator to delete their account and all associated grades; no password should be included in that request.
 
